@@ -20,3 +20,6 @@ Il campo `repo` è il percorso dopo `GITHUB_BASE` (es. `aicd-labs/tree/main/lab1
 4. Dopo 1–2 minuti il sito è su `https://riccardovadore02.github.io`.
 
 Se lo username è diverso, cambia `GITHUB_BASE` in `projects.js` e il link GitHub in `index.html`.
+
+## Tesi triennale
+Carica il PDF in `docs/Tesi_Triennale_Riccardo_Vadore.pdf`. I bottoni "Leggi la tesi" (Formazione e Progetti) compaiono da soli quando il file esiste.

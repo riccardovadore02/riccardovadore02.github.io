@@ -140,3 +140,11 @@ h2{display:flex;align-items:center;gap:.55rem;border-bottom:0;padding-bottom:0}
   .tile{flex-direction:row;align-items:baseline;gap:.6rem}
 }
 @media (prefers-reduced-motion:reduce){.wave,.traces .fl path{animation:none}}
+/* Thesis / document button */
+.doc{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem .5rem 0 0;padding:.5rem 1rem;background:var(--mark);color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;border:1px solid var(--mark);box-shadow:3px 3px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.doc:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.doc.sec{background:none;color:var(--mark);box-shadow:none;font-weight:500}
+.doc.sec:hover{box-shadow:none;transform:translateY(-2px)}
+.doc svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.docrow{margin-top:.6rem}
+.card .gh{margin-right:.5rem}

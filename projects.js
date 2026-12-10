@@ -1,8 +1,12 @@
 // Project data. To add a project, copy one block and edit it.
+// pdf: relative path to a PDF in the site (shows a "Read" button).
 // repo: path after GITHUB_BASE (e.g. "riccardovadore02.github.io/tree/main/labs/aicd/lab1"). Leave "" to hide the button.
 const GITHUB_BASE = "https://github.com/riccardovadore02/";
 
+const THESIS_PDF = "docs/Tesi_Triennale_Riccardo_Vadore.pdf";
+
 const COURSES = {
+  thesis: { en: "B.Sc. thesis", it: "Tesi triennale" },
   aicd: { en: "Analogue Integrated Circuit Design", it: "Analogue Integrated Circuit Design" },
   rfic: { en: "Radiofrequency Integrated Circuits Design", it: "Radiofrequency Integrated Circuits Design" },
   icsp: { en: "Integrated Circuits for Signal Processing", it: "Integrated Circuits for Signal Processing" },
@@ -12,6 +16,14 @@ const COURSES = {
 };
 
 const PROJECTS = [
+  // ---------- B.Sc. thesis ----------
+  { id: "thesis", degree: "bsc", course: "thesis", year: "2024/25", repo: "", pdf: THESIS_PDF,
+    tags: "tesi thesis canopen can stm32 nucleo f334 firmware embedded nmt pdo sdo buso",
+    title: { en: "B.Sc. thesis: CANopen communication on STM32F334", it: "Tesi triennale: comunicazione CANopen su STM32F334" },
+    desc: { en: "Master and slave firmware on two STM32 Nucleo-F334R8 boards with MCP2551 transceivers on a 500 kbit/s bus. CANopen CiA 301 services (NMT, PDO, SDO) with a 21-entry Object Dictionary, verified with an oscilloscope bus analyzer. Supervisor: Prof. Simone Buso. Grade 100/110.",
+            it: "Firmware master e slave su due schede STM32 Nucleo-F334R8 con transceiver MCP2551 su bus a 500 kbit/s. Servizi CANopen CiA 301 (NMT, PDO, SDO) con un Object Dictionary di 21 voci, verificati con analizzatore di bus all’oscilloscopio. Relatore: Prof. Simone Buso. Voto 100/110." },
+    imgs: [{ src: "img/thesis-canopen.svg", en: "System architecture", it: "Architettura del sistema" }] },
+
   // ---------- M.Sc. — AICD ----------
   { id: "aicd1", degree: "msc", course: "aicd", year: "2025/26", repo: "riccardovadore02.github.io/tree/main/labs/aicd/lab1-current-mirrors",
     tags: "cadence virtuoso spectre monte carlo corner current mirror cascode umc 130nm",

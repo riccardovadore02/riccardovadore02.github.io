@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" font-family="Helvetica,Arial,sans-serif">
+<rect width="520" height="260" fill="#fff"/>
+<g fill="#eaf4f7" stroke="#0b6e8a" stroke-width="2">
+<rect x="30" y="30" width="150" height="70" rx="6"/><rect x="340" y="30" width="150" height="70" rx="6"/>
+<rect x="65" y="130" width="80" height="40" rx="4"/><rect x="375" y="130" width="80" height="40" rx="4"/></g>
+<g fill="#15232d" text-anchor="middle" font-size="14"><text x="105" y="60" font-weight="700">Master</text><text x="105" y="80" font-size="12">STM32 Nucleo-F334R8</text>
+<text x="415" y="60" font-weight="700">Slave</text><text x="415" y="80" font-size="12">STM32 Nucleo-F334R8</text>
+<text x="105" y="155" font-size="12">MCP2551</text><text x="415" y="155" font-size="12">MCP2551</text></g>
+<g stroke="#0b6e8a" stroke-width="2"><path d="M105 100v30M415 100v30"/><path d="M95 170v40M115 170v50M405 170v40M425 170v50"/></g>
+<g stroke="#c2410c" stroke-width="3"><path d="M20 210h480M20 220h480"/></g>
+<g fill="#51636f" font-size="11"><text x="22" y="205">CAN_H</text><text x="22" y="236">CAN_L</text></g>
+<text x="260" y="250" text-anchor="middle" fill="#c2410c" font-size="12" font-weight="700">CANopen (CiA 301) · 500 kbit/s · NMT · PDO · SDO</text>
+<g stroke="#51636f" stroke-width="1.5" fill="none"><rect x="8" y="207" width="8" height="16"/><rect x="504" y="207" width="8" height="16"/></g>
+</svg>

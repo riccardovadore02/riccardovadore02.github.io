@@ -11,13 +11,24 @@
     bsc: { it: "Laurea triennale", en: "B.Sc." },
     count: { it: n => n === 1 ? "1 progetto" : n + " progetti", en: n => n === 1 ? "1 project" : n + " projects" },
     none: { it: "Nessun progetto corrisponde ai filtri.", en: "No project matches the filters." },
-    gh: { it: "Vedi su GitHub", en: "View on GitHub" }
+    gh: { it: "Vedi su GitHub", en: "View on GitHub" },
+    pdf: { it: "Leggi la tesi (PDF)", en: "Read the thesis (PDF)" }
   };
   const GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 
+  const DOC_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h7M9 17h7"/></svg>';
   const $ = id => document.getElementById(id);
   const q = $("q"), fDeg = $("f-degree"), fCourse = $("f-course"), fYear = $("f-year");
   let lang = "it";
+  let pdfOk = false; // PDF buttons appear only once the file is found on the site
+  if (typeof THESIS_PDF === "string" && THESIS_PDF) {
+    fetch(THESIS_PDF, { method: "HEAD" }).then(r => {
+      if (!r.ok) return;
+      pdfOk = true;
+      document.querySelectorAll(".docrow").forEach(el => el.hidden = false);
+      render();
+    }).catch(() => {});
+  }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -37,7 +48,8 @@
   function card(p) {
     const pics = p.imgs.map(i =>
       `<figure><img src="${i.src}" alt="${esc(i[lang])}" loading="lazy"><figcaption>${esc(i[lang])}</figcaption></figure>`).join("");
-    const btn = p.repo ? `<a class="gh" href="${GITHUB_BASE + p.repo}" target="_blank" rel="noopener">${GH_ICON}${T.gh[lang]}</a>` : "";
+    const pdf = (p.pdf && pdfOk) ? `<a class="doc" href="${p.pdf}" target="_blank" rel="noopener">${DOC_ICON}${T.pdf[lang]}</a>` : "";
+    const btn = pdf + (p.repo ? `<a class="gh" href="${GITHUB_BASE + p.repo}" target="_blank" rel="noopener">${GH_ICON}${T.gh[lang]}</a>` : "");
     return `<article class="card"><div class="pics">${pics}</div><div>
       <h3>${esc(p.title[lang])}</h3>
       <div class="meta"><span class="tag deg">${T[p.degree][lang]}</span><span class="tag">${esc(COURSES[p.course][lang])}</span><span class="tag">${p.year}</span></div>
