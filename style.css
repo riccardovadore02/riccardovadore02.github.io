@@ -57,9 +57,10 @@ dd{margin:0;color:var(--mute)}
 .tag{font-size:.74rem;padding:.08rem .45rem;border:1px solid var(--line);color:var(--mute);background:var(--bg)}
 .tag.deg{border-color:var(--acc);color:var(--acc)}
 .card p{font-size:.95rem}
-.gh{display:inline-flex;align-items:center;gap:.45rem;margin-top:.5rem;padding:.45rem .9rem;background:var(--ink);color:var(--bg);text-decoration:none;font-size:.88rem;transition:transform .2s}
-.gh:hover{transform:translateY(-2px)}
-.gh svg{width:1rem;height:1rem;fill:currentColor}
+.gh{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem .5rem 0 0;padding:.5rem 1rem;background:var(--acc);color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;border:1px solid var(--acc);box-shadow:3px 3px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.gh:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.gh:active,.doc:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.gh svg{width:1.1rem;height:1.1rem;fill:currentColor}
 .empty{color:var(--mute);font-style:italic}
 
 footer{max-width:60rem;margin:0 auto;padding:1.5rem 1.25rem 3rem;color:var(--mute);font-size:.85rem;border-top:1px solid var(--line)}
