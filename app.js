@@ -1,6 +1,5 @@
 (function () {
   const root = document.documentElement;
-  root.classList.add("js");
 
   const T = {
     search: { it: "Cerca (es. LNA, Monte Carlo, layout…)", en: "Search (e.g. LNA, Monte Carlo, layout…)" },
@@ -20,16 +19,11 @@
   const $ = id => document.getElementById(id);
   const q = $("q"), fDeg = $("f-degree"), fCourse = $("f-course"), fYear = $("f-year");
   let lang = "it";
-  let pdfOk = false; // PDF buttons appear only once the file is found on the site
-  if (typeof THESIS_PDF === "string" && THESIS_PDF) {
-    fetch(THESIS_PDF, { method: "HEAD" }).then(r => {
-      if (!r.ok) return;
-      pdfOk = true;
-      document.querySelectorAll(".docrow").forEach(el => el.hidden = false);
-      render();
-    }).catch(() => {});
-  }
+  const drawIo = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { drawIo.unobserve(e.target); e.target.classList.add("drawn"); }
+  }), { threshold: .35 }) : null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
   function fillSelects() {
@@ -45,15 +39,34 @@
     q.placeholder = T.search[lang];
   }
 
+  function pics(p, max) {
+    return p.imgs.slice(0, max).map(i =>
+      `<figure><button type="button" class="zoom"><img src="${i.src}" alt="${esc(i[lang])}" loading="lazy"></button><figcaption>${esc(i[lang])}</figcaption></figure>`).join("");
+  }
+  function links(p) {
+    return (p.pdf ? `<a class="doc" href="${p.pdf}" target="_blank" rel="noopener">${DOC_ICON}${T.pdf[lang]}</a>` : "") +
+      (p.repo ? `<a class="gh" href="${GITHUB_BASE + p.repo}" target="_blank" rel="noopener">${GH_ICON}${T.gh[lang]}</a>` : "");
+  }
   function card(p) {
-    const pics = p.imgs.map(i =>
-      `<figure><img src="${i.src}" alt="${esc(i[lang])}" loading="lazy"><figcaption>${esc(i[lang])}</figcaption></figure>`).join("");
-    const pdf = (p.pdf && pdfOk) ? `<a class="doc" href="${p.pdf}" target="_blank" rel="noopener">${DOC_ICON}${T.pdf[lang]}</a>` : "";
-    const btn = pdf + (p.repo ? `<a class="gh" href="${GITHUB_BASE + p.repo}" target="_blank" rel="noopener">${GH_ICON}${T.gh[lang]}</a>` : "");
-    return `<article class="card"><div class="pics">${pics}</div><div>
-      <h3>${esc(p.title[lang])}</h3>
-      <div class="meta"><span class="tag deg">${T[p.degree][lang]}</span><span class="tag">${esc(COURSES[p.course][lang])}</span><span class="tag">${p.year}</span></div>
-      <p>${esc(p.desc[lang])}</p>${btn}</div></article>`;
+    return `<article class="card"><div class="pics">${pics(p)}</div><div>
+      <h4>${esc(p.title[lang])}</h4>
+      <div class="meta"><span class="tag deg">${T[p.degree][lang]}</span><span class="tag">${p.year}</span></div>
+      <p>${esc(p.desc[lang])}</p>${links(p)}</div></article>`;
+  }
+
+  // First highlighted project = the large one
+  function renderFeatured() {
+    Charts.setLang(lang);
+    $("flist").innerHTML = FEATURED.map((f, n) => {
+      const p = PROJECTS.find(x => x.id === f.id), sch = p.imgs[0];
+      const pic = Charts.has(p.id) ? Charts.html(p.id) : `<div class="pics">${pics(p, 1)}</div>`;
+      return `<article class="feat${n ? "" : " lead1"}">${pic}
+        <div class="ft"><h3>${esc(p.title[lang])}</h3>
+        <p class="sub1">${esc(COURSES[p.course][lang])}, ${p.year}</p>
+        <p>${esc(p.desc[lang])}</p>
+        <p class="acts">${links(p)}<button type="button" class="zoom txt" data-src="${sch.src}" data-alt="${esc(sch[lang])}">${esc((f.pic || sch)[lang])}</button></p></div></article>`;
+    }).join("");
+    document.querySelectorAll("#flist .chart").forEach(el => { Charts.mount(el); if (drawIo) drawIo.observe(el); else el.classList.add("drawn"); });
   }
 
   function render() {
@@ -68,47 +81,129 @@
     });
     $("count").textContent = T.count[lang](list.length);
     if (!list.length) { $("plist").innerHTML = `<p class="empty">${T.none[lang]}</p>`; return; }
-    let html = "", last = "";
-    for (const p of list) {
-      const g = `${T[p.degree][lang]} · ${COURSES[p.course][lang]}`;
-      if (g !== last) { html += `<h4 class="group">${esc(g)}</h4>`; last = g; }
-      html += card(p);
-    }
-    $("plist").innerHTML = html;
+    const filtering = terms.length || fDeg.value || fCourse.value || fYear.value;
+    $("plist").innerHTML = Object.keys(COURSES).map(c => {
+      const items = list.filter(p => p.course === c);
+      if (!items.length) return "";
+      const on = filtering || open.has(c);
+      return `<section class="group${on ? " on" : ""}" data-c="${c}">
+        <h3><button type="button" aria-expanded="${!!on}" aria-controls="g-${c}"><span class="gt">${esc(COURSES[c][lang])}<small>${esc(items.map(p => p.title[lang]).join(" · "))}</small></span><b>${items.length}</b><i aria-hidden="true"></i></button></h3>
+        <div class="gbody" id="g-${c}"><div>${items.map(card).join("")}</div></div></section>`;
+    }).join("");
   }
+
+  // Course groups open and close
+  const open = new Set();
+  function toggle(sec, on) {
+    sec.classList.toggle("on", on);
+    sec.querySelector("h3 button").setAttribute("aria-expanded", on);
+    on ? open.add(sec.dataset.c) : open.delete(sec.dataset.c);
+  }
+  $("plist").addEventListener("click", e => {
+    const b = e.target.closest("h3 button");
+    if (b) { const sec = b.closest(".group"); toggle(sec, !sec.classList.contains("on")); }
+  });
+  const resetFilters = () => { q.value = ""; fDeg.value = fCourse.value = fYear.value = ""; render(); };
+  document.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    resetFilters();
+    const sec = document.querySelector(`.group[data-c="${a.dataset.open}"]`);
+    toggle(sec, true);
+    sec.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }));
 
   function setLang(l) {
     lang = l; root.lang = l;
     try { localStorage.setItem("lang", l); } catch (e) {}
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
-    fillSelects(); render();
+    fillSelects(); renderFeatured(); render(); spy();
   }
 
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.l)));
   [q, fDeg, fCourse, fYear].forEach(el => el.addEventListener("input", render));
-  $("f-reset").addEventListener("click", () => { q.value = ""; fDeg.value = fCourse.value = fYear.value = ""; render(); });
+  $("f-reset").addEventListener("click", resetFilters);
 
   // Lightbox
-  const lb = $("lb"), lbImg = lb.querySelector("img");
-  $("plist").addEventListener("click", e => {
-    if (e.target.tagName === "IMG") { lbImg.src = e.target.src; lbImg.alt = e.target.alt; lb.classList.add("on"); }
+  const lb = $("lb"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector("figcaption");
+  let lbFrom = null;
+  document.addEventListener("click", e => {
+    const z = e.target.closest(".zoom");
+    if (!z) return;
+    const img = z.querySelector("img");
+    lbImg.src = img ? img.src : z.dataset.src; lbImg.alt = lbCap.textContent = img ? img.alt : z.dataset.alt;
+    lbFrom = z; lb.classList.add("on"); root.classList.add("lock"); $("lb-close").focus();
   });
-  lb.addEventListener("click", () => lb.classList.remove("on"));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("on"); });
-
-  // Pages (hash router)
-  const pages = [...document.querySelectorAll(".page")].map(p => p.id);
-  function show() {
-    const id = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
-    document.querySelectorAll(".page").forEach(p => p.hidden = p.id !== id);
-    document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    window.scrollTo(0, 0);
+  function closeLb() {
+    if (!lb.classList.contains("on")) return;
+    lb.classList.remove("on"); root.classList.remove("lock");
+    if (lbFrom) lbFrom.focus({ preventScroll: true });
   }
-  window.addEventListener("hashchange", show);
-  show();
-  const np = document.getElementById("n-proj"); if (np) np.textContent = PROJECTS.length;
+  lb.addEventListener("click", e => { if (e.target !== lbImg) closeLb(); });
+  lb.addEventListener("keydown", e => { if (e.key === "Tab") e.preventDefault(); }); // one control only
+
+  // Phone menu
+  const bar = $("bar"), nav = $("nav"), burger = $("burger");
+  function menu(on) { bar.classList.toggle("open", on); burger.setAttribute("aria-expanded", on); }
+  burger.addEventListener("click", () => menu(!bar.classList.contains("open")));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) menu(false); });
+  document.addEventListener("click", e => { if (!bar.contains(e.target)) menu(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    closeLb();
+    if (bar.classList.contains("open")) { menu(false); burger.focus(); }
+  });
+
+  // Scroll: progress line, current section in the menu, back-to-top button
+  const pages = [...document.querySelectorAll(".page")];
+  const navLinks = [...nav.querySelectorAll("a")], ind = nav.querySelector(".ind");
+  function spy() {
+    const y = window.scrollY, max = root.scrollHeight - innerHeight;
+    $("progress").style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    $("top").classList.toggle("on", y > innerHeight * .8);
+    let cur = pages[0];
+    for (const p of pages) if (p.getBoundingClientRect().top <= innerHeight * .35) cur = p;
+    if (max > 0 && y >= max - 2) cur = pages[pages.length - 1];
+    let act = null;
+    navLinks.forEach(a => {
+      if (a.hash === "#" + cur.id) { a.setAttribute("aria-current", "true"); act = a; } else a.removeAttribute("aria-current");
+    });
+    ind.style.opacity = act ? 1 : 0;
+    if (act) { ind.style.width = act.offsetWidth + "px"; ind.style.transform = `translateX(${act.offsetLeft}px)`; }
+  }
+  let tick = false;
+  const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; spy(); }); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+
+  $("n-proj").textContent = PROJECTS.length;
 
   let start = "it";
   try { start = localStorage.getItem("lang") || ((navigator.language || "it").startsWith("it") ? "it" : "en"); } catch (e) {}
   setLang(start);
+
+  // Entrance animations while scrolling. Without JS, or with reduced motion, everything is simply visible.
+  if (!calm && "IntersectionObserver" in window) {
+    root.classList.add("anim");
+    const countUp = el => {
+      const end = +el.textContent, t0 = performance.now();
+      const step = t => {
+        const k = Math.min(1, (t - t0) / 900);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      e.target.classList.add("seen");
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+    }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("h2, blockquote, .intro, .sub, .how, .hob li, .tl, .tl > li, .srow, .clink, .fact, .feat, .filters, #plist").forEach(el => {
+      el.classList.add("rv");
+      const i = [...el.parentElement.children].indexOf(el);
+      if (el.matches(".how, .hob li, .srow, .clink, .fact, .feat")) el.style.setProperty("--d", (i % 6) * 70 + "ms");
+      io.observe(el);
+    });
+  }
 })();

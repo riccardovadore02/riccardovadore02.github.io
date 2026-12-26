@@ -16,6 +16,7 @@ Portfolio: https://riccardovadore02.github.io · This folder holds the lab repor
 - [On-chip inductor model and 6 GHz L-match](rfic/lab1-inductor-matching)
 - [5 GHz cascode LNA](rfic/lab2-lna-5ghz)
 - [2.4 GHz power amplifier, class A and AB](rfic/lab3-pa-2g4)
+- [7 GHz differential LC oscillator](rfic/lab4-lc-oscillator)
 
 ## [Integrated Circuits for Signal Processing](icsp)
 
